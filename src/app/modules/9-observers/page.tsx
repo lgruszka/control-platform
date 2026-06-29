@@ -1,6 +1,7 @@
 import { ModuleHeader } from "@/components/ui/module-header";
 import { LuenbergerDemo } from "@/components/control/luenberger-demo";
 import { KalmanDemo } from "@/components/control/kalman-demo";
+import { NumericalExample } from "@/components/control/numerical-example";
 import { Math as M, MathBlock } from "@/components/ui/math";
 
 const TOC = [
@@ -281,6 +282,84 @@ export default function Module9() {
             </p>
           </div>
           <KalmanDemo />
+
+          <NumericalExample
+            title="Skalarny Kalman — dwie iteracje krok po kroku"
+            scenario={
+              <span>
+                Model: <M tex="x_{k+1} = a\,x_k + w_k" />,{" "}
+                <M tex="y_k = c\,x_k + v_k" /> z <M tex="a = 1" />,{" "}
+                <M tex="c = 1" />, <M tex="Q = 0{.}1" /> (proces),{" "}
+                <M tex="R = 1" /> (pomiar). Inicjalizacja:{" "}
+                <M tex="\hat x_0 = 0" />, <M tex="P_0 = 1" />. Pomiary:{" "}
+                <M tex="y_1 = 1{.}2" />, <M tex="y_2 = 0{.}9" />.
+              </span>
+            }
+          >
+            <p>
+              Iteracja Kalmana ma dwie fazy: <strong>predict</strong> (model
+              dynamiki) i <strong>update</strong> (korekcja przez pomiar).
+              Predict zwiększa wariancję (niepewność rośnie z czasem), update
+              ją zmniejsza (pomiar przynosi informację).
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded border border-[var(--panel-border)] bg-[var(--panel)] px-3 py-2">
+                <div className="font-mono uppercase tracking-wider text-[10px] text-[var(--c-disturb)] mb-1.5">
+                  k = 1 · predict
+                </div>
+                <div className="text-xs font-mono space-y-0.5">
+                  <div><M tex="\hat x_{1|0} = a \hat x_0 = 1 \cdot 0 = 0" /></div>
+                  <div><M tex="P_{1|0} = a^2 P_0 + Q = 1 + 0{.}1 = 1{.}1" /></div>
+                </div>
+              </div>
+              <div className="rounded border border-[var(--panel-border)] bg-[var(--panel)] px-3 py-2">
+                <div className="font-mono uppercase tracking-wider text-[10px] text-[var(--c-measure)] mb-1.5">
+                  k = 1 · update (y₁ = 1.2)
+                </div>
+                <div className="text-xs font-mono space-y-0.5">
+                  <div><M tex="\nu_1 = y_1 - c \hat x_{1|0} = 1{.}2" /></div>
+                  <div><M tex="S_1 = c^2 P_{1|0} + R = 2{.}1" /></div>
+                  <div className="text-[var(--c-control)]">
+                    <M tex="K_1 = P_{1|0} c / S_1 = 0{.}5238" />
+                  </div>
+                  <div><M tex="\hat x_{1|1} = 0 + 0{.}5238 \cdot 1{.}2 = 0{.}6286" /></div>
+                  <div><M tex="P_{1|1} = (1 - K_1 c) P_{1|0} = 0{.}5238" /></div>
+                </div>
+              </div>
+              <div className="rounded border border-[var(--panel-border)] bg-[var(--panel)] px-3 py-2">
+                <div className="font-mono uppercase tracking-wider text-[10px] text-[var(--c-disturb)] mb-1.5">
+                  k = 2 · predict
+                </div>
+                <div className="text-xs font-mono space-y-0.5">
+                  <div><M tex="\hat x_{2|1} = 1 \cdot 0{.}6286 = 0{.}6286" /></div>
+                  <div><M tex="P_{2|1} = 0{.}5238 + 0{.}1 = 0{.}6238" /></div>
+                </div>
+              </div>
+              <div className="rounded border border-[var(--panel-border)] bg-[var(--panel)] px-3 py-2">
+                <div className="font-mono uppercase tracking-wider text-[10px] text-[var(--c-measure)] mb-1.5">
+                  k = 2 · update (y₂ = 0.9)
+                </div>
+                <div className="text-xs font-mono space-y-0.5">
+                  <div><M tex="\nu_2 = 0{.}9 - 0{.}6286 = 0{.}2714" /></div>
+                  <div><M tex="S_2 = 0{.}6238 + 1 = 1{.}6238" /></div>
+                  <div className="text-[var(--c-control)]">
+                    <M tex="K_2 = 0{.}6238 / 1{.}6238 = 0{.}3841" />
+                  </div>
+                  <div><M tex="\hat x_{2|2} = 0{.}6286 + 0{.}3841 \cdot 0{.}2714 = 0{.}7329" /></div>
+                  <div><M tex="P_{2|2} = (1 - 0{.}3841) \cdot 0{.}6238 = 0{.}3841" /></div>
+                </div>
+              </div>
+            </div>
+            <p className="text-xs text-[var(--muted)]">
+              Obserwacja: <M tex="K" /> i <M tex="P" /> maleją — filtr coraz
+              bardziej ufa swojej estymacie i mniej kolejnym pomiarom.
+              Asymptotycznie zbiegają do steady-state (rozwiązanie DARE), na
+              którym <M tex="K_\infty" /> jest stałe. Dla naszych parametrów
+              steady-state <M tex="P_\infty \approx 0{.}3702" />,{" "}
+              <M tex="K_\infty \approx 0{.}2702" /> (z równania DARE{" "}
+              <M tex="P^2 = 0{.}1\,P + 0{.}1" />).
+            </p>
+          </NumericalExample>
         </section>
 
         {/* §5 EKF/UKF */}

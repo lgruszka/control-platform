@@ -3,6 +3,7 @@ import { SlidingSurfaceConcept } from "@/components/control/sliding-surface-conc
 import { SMCPhasePortrait } from "@/components/control/smc-phase-portrait";
 import { ChatteringDiscretization } from "@/components/control/chattering-discretization";
 import { SMCvsPIDRace } from "@/components/control/smc-vs-pid-race";
+import { NumericalExample } from "@/components/control/numerical-example";
 import { Math as M, MathBlock } from "@/components/ui/math";
 
 const TOC = [
@@ -273,6 +274,118 @@ export default function Module3() {
               granicy <M tex="t \to \infty" />.
             </p>
           </div>
+
+          <NumericalExample
+            title="SMC 1. rzędu z zaburzeniem — dokładny czas osiągania"
+            scenario={
+              <span>
+                Plant: <M tex="\dot x = u + d" /> ze stałym zaburzeniem{" "}
+                <M tex="d = 0{.}5" />. Referencja <M tex="r = 0" />, stan
+                początkowy <M tex="x_0 = -1" />. Powierzchnia ślizgowa:{" "}
+                <M tex="s = -x" /> (bo <M tex="e = r - x" />). Sterowanie:{" "}
+                <M tex="u = K \cdot \mathrm{sgn}(s)" /> z{" "}
+                <M tex="K = 2" /> (wymóg <M tex="K > |d|" /> dla
+                robustności). Euler <M tex="\Delta t = 0{.}1" />.
+              </span>
+            }
+          >
+            <p>
+              Predykcja teoretyczna: <M tex="\dot s = -K\,\mathrm{sgn}(s) - d" />.
+              Dla <M tex="s_0 = 1 > 0" /> mamy <M tex="\dot s = -K - d = -2{.}5" />,
+              więc <M tex="s" /> liniowo maleje z prędkością 2.5. Czas
+              osiągania: <M tex="t^* = |s_0|/2{.}5 = 0{.}4" /> s (4 kroki).
+            </p>
+            <div className="overflow-x-auto">
+              <table className="text-xs font-mono w-full border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--panel-border)] text-[var(--muted)]">
+                    <th className="text-left py-1.5 pr-3">k</th>
+                    <th className="text-right py-1.5 px-2">t</th>
+                    <th className="text-right py-1.5 px-2">x</th>
+                    <th className="text-right py-1.5 px-2">s = −x</th>
+                    <th className="text-right py-1.5 px-2">sgn(s)</th>
+                    <th className="text-right py-1.5 px-2">u</th>
+                    <th className="text-right py-1.5 pl-2">ẋ = u + d</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-[var(--panel-border)]/40">
+                    <td className="py-1 pr-3">0</td>
+                    <td className="text-right px-2">0.0</td>
+                    <td className="text-right px-2">−1.0000</td>
+                    <td className="text-right px-2">1.0000</td>
+                    <td className="text-right px-2">+1</td>
+                    <td className="text-right px-2 text-[var(--c-control)]">+2.0</td>
+                    <td className="text-right pl-2">+2.5</td>
+                  </tr>
+                  <tr className="border-b border-[var(--panel-border)]/40">
+                    <td className="py-1 pr-3">1</td>
+                    <td className="text-right px-2">0.1</td>
+                    <td className="text-right px-2">−0.7500</td>
+                    <td className="text-right px-2">0.7500</td>
+                    <td className="text-right px-2">+1</td>
+                    <td className="text-right px-2 text-[var(--c-control)]">+2.0</td>
+                    <td className="text-right pl-2">+2.5</td>
+                  </tr>
+                  <tr className="border-b border-[var(--panel-border)]/40">
+                    <td className="py-1 pr-3">2</td>
+                    <td className="text-right px-2">0.2</td>
+                    <td className="text-right px-2">−0.5000</td>
+                    <td className="text-right px-2">0.5000</td>
+                    <td className="text-right px-2">+1</td>
+                    <td className="text-right px-2 text-[var(--c-control)]">+2.0</td>
+                    <td className="text-right pl-2">+2.5</td>
+                  </tr>
+                  <tr className="border-b border-[var(--panel-border)]/40">
+                    <td className="py-1 pr-3">3</td>
+                    <td className="text-right px-2">0.3</td>
+                    <td className="text-right px-2">−0.2500</td>
+                    <td className="text-right px-2">0.2500</td>
+                    <td className="text-right px-2">+1</td>
+                    <td className="text-right px-2 text-[var(--c-control)]">+2.0</td>
+                    <td className="text-right pl-2">+2.5</td>
+                  </tr>
+                  <tr className="bg-[var(--accent-muted)]">
+                    <td className="py-1 pr-3 font-semibold">4</td>
+                    <td className="text-right px-2">0.4</td>
+                    <td className="text-right px-2 font-semibold">0.0000</td>
+                    <td className="text-right px-2 font-semibold">0.0000</td>
+                    <td className="text-right px-2 text-[var(--muted)]">←</td>
+                    <td className="text-right px-2 text-[var(--muted)]" colSpan={2}>
+                      reaching: s = 0
+                    </td>
+                  </tr>
+                  <tr className="text-[var(--c-error)]">
+                    <td className="py-1 pr-3">5</td>
+                    <td className="text-right px-2">0.5</td>
+                    <td className="text-right px-2">+0.2500</td>
+                    <td className="text-right px-2">−0.2500</td>
+                    <td className="text-right px-2">−1</td>
+                    <td className="text-right px-2 text-[var(--c-control)]">−2.0</td>
+                    <td className="text-right pl-2">−1.5</td>
+                  </tr>
+                  <tr className="text-[var(--c-error)]">
+                    <td className="py-1 pr-3">6</td>
+                    <td className="text-right px-2">0.6</td>
+                    <td className="text-right px-2">+0.1000</td>
+                    <td className="text-right px-2">−0.1000</td>
+                    <td className="text-right px-2">−1</td>
+                    <td className="text-right px-2 text-[var(--c-control)]">−2.0</td>
+                    <td className="text-right pl-2">−1.5</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-[var(--muted)]">
+              Od <M tex="k = 5" /> zaczyna się chattering — przy idealnej
+              dyskretyzacji <M tex="\Delta t = 0" /> trajektoria zostałaby na{" "}
+              <M tex="s = 0" />. W praktyce <M tex="\Delta t > 0" /> powoduje
+              przelot przez 0 i oscylacje wokół manifoldu. Ekwiwalentne
+              sterowanie utrzymujące <M tex="s = 0" /> to{" "}
+              <M tex="u_{eq} = -d = -0{.}5" /> — moduł 4 (super-twisting,
+              boundary layer) pokazuje jak to wygładzić.
+            </p>
+          </NumericalExample>
         </section>
 
         {/* §5 filippov */}

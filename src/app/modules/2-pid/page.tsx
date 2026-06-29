@@ -3,6 +3,7 @@ import { PIDIsolation } from "@/components/control/pid-isolation";
 import { ZNTuning } from "@/components/control/zn-tuning";
 import { AntiWindupDemo } from "@/components/control/antiwindup-demo";
 import { DerivativeKickDemo } from "@/components/control/derivative-kick-demo";
+import { NumericalExample } from "@/components/control/numerical-example";
 import { Math as M, MathBlock } from "@/components/ui/math";
 
 const TOC = [
@@ -74,6 +75,135 @@ export default function Module2() {
             </li>
           </ul>
         </section>
+
+        <NumericalExample
+          title="PID na MSD — 4 pierwsze kroki krok-po-kroku"
+          scenario={
+            <span>
+              Plant MSD: <M tex="m = 1" />, <M tex="c = 2" />, <M tex="k = 4" />.
+              Stan początkowy <M tex="x_0 = 0" />, <M tex="\dot x_0 = 0" />.
+              Referencja <M tex="r = 1" /> (skok w <M tex="t=0" />). PID:{" "}
+              <M tex="K_p = 8" />, <M tex="K_i = 4" />, <M tex="K_d = 2" />.
+              Całkowanie: jawny Euler z <M tex="\Delta t = 0{.}01" />.
+              Aproksymacja pochodnej: <M tex="\dot e \approx (e_k - e_{k-1})/\Delta t" />,
+              całka: <M tex="I_k = I_{k-1} + e_{k-1} \cdot \Delta t" />.
+            </span>
+          }
+        >
+          <p>
+            Iteracja kontrolera: <M tex="u_k = K_p\,e_k + K_i\,I_k + K_d\,\dot e_k" />.
+            Dynamika plant: <M tex="\ddot x = (u - c\dot x - k x)/m" />.
+            Schemat Euler: <M tex="x_{k+1} = x_k + \Delta t \cdot \dot x_k" />,{" "}
+            <M tex="\dot x_{k+1} = \dot x_k + \Delta t \cdot \ddot x_k" />.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="text-xs font-mono w-full border-collapse">
+              <thead>
+                <tr className="border-b border-[var(--panel-border)] text-[var(--muted)]">
+                  <th className="text-left py-1.5 pr-3">k</th>
+                  <th className="text-right py-1.5 px-2">t</th>
+                  <th className="text-right py-1.5 px-2">x</th>
+                  <th className="text-right py-1.5 px-2">ẋ</th>
+                  <th className="text-right py-1.5 px-2">e</th>
+                  <th className="text-right py-1.5 px-2">I</th>
+                  <th className="text-right py-1.5 px-2">ė</th>
+                  <th className="text-right py-1.5 px-2">u</th>
+                  <th className="text-right py-1.5 pl-2">ẍ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-[var(--panel-border)]/40">
+                  <td className="py-1 pr-3">0</td>
+                  <td className="text-right px-2">0.0000</td>
+                  <td className="text-right px-2">0.0000</td>
+                  <td className="text-right px-2">0.0000</td>
+                  <td className="text-right px-2">1.0000</td>
+                  <td className="text-right px-2">0.0000</td>
+                  <td className="text-right px-2">0.0000</td>
+                  <td className="text-right px-2 text-[var(--c-control)]">8.0000</td>
+                  <td className="text-right pl-2">8.0000</td>
+                </tr>
+                <tr className="border-b border-[var(--panel-border)]/40">
+                  <td className="py-1 pr-3">1</td>
+                  <td className="text-right px-2">0.0100</td>
+                  <td className="text-right px-2">0.0000</td>
+                  <td className="text-right px-2">0.0800</td>
+                  <td className="text-right px-2">1.0000</td>
+                  <td className="text-right px-2">0.0100</td>
+                  <td className="text-right px-2">0.0000</td>
+                  <td className="text-right px-2 text-[var(--c-control)]">8.0400</td>
+                  <td className="text-right pl-2">7.8800</td>
+                </tr>
+                <tr className="border-b border-[var(--panel-border)]/40">
+                  <td className="py-1 pr-3">2</td>
+                  <td className="text-right px-2">0.0200</td>
+                  <td className="text-right px-2">0.0008</td>
+                  <td className="text-right px-2">0.1588</td>
+                  <td className="text-right px-2">0.9992</td>
+                  <td className="text-right px-2">0.0200</td>
+                  <td className="text-right px-2">−0.0800</td>
+                  <td className="text-right px-2 text-[var(--c-control)]">7.9136</td>
+                  <td className="text-right pl-2">7.5928</td>
+                </tr>
+                <tr className="border-b border-[var(--panel-border)]/40">
+                  <td className="py-1 pr-3">3</td>
+                  <td className="text-right px-2">0.0300</td>
+                  <td className="text-right px-2">0.0024</td>
+                  <td className="text-right px-2">0.2347</td>
+                  <td className="text-right px-2">0.9976</td>
+                  <td className="text-right px-2">0.0300</td>
+                  <td className="text-right px-2">−0.1588</td>
+                  <td className="text-right px-2 text-[var(--c-control)]">7.7832</td>
+                  <td className="text-right pl-2">7.3043</td>
+                </tr>
+                <tr>
+                  <td className="py-1 pr-3">4</td>
+                  <td className="text-right px-2">0.0400</td>
+                  <td className="text-right px-2">0.0047</td>
+                  <td className="text-right px-2">0.3078</td>
+                  <td className="text-right px-2">0.9953</td>
+                  <td className="text-right px-2">0.0400</td>
+                  <td className="text-right px-2">−0.2347</td>
+                  <td className="text-right px-2 text-[var(--c-control)]">7.6300</td>
+                  <td className="text-right pl-2">7.0234</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details>
+            <summary className="cursor-pointer text-xs text-[var(--accent)] hover:underline">
+              ▸ Wyprowadzenie wiersza <M tex="k = 2" /> ręcznie
+            </summary>
+            <div className="mt-2 ml-3 text-xs space-y-1 text-[var(--muted)]">
+              <p>
+                Z wiersza <M tex="k=1" /> mamy <M tex="x=0" />,{" "}
+                <M tex="\dot x = 0{.}08" />, <M tex="\ddot x = 7{.}88" />.
+                Aktualizacja Euler:
+              </p>
+              <p>
+                <M tex="x_2 = 0 + 0{.}01 \cdot 0{.}08 = 0{.}0008" />
+              </p>
+              <p>
+                <M tex="\dot x_2 = 0{.}08 + 0{.}01 \cdot 7{.}88 = 0{.}1588" />
+              </p>
+              <p>
+                <M tex="e_2 = 1 - 0{.}0008 = 0{.}9992" />
+              </p>
+              <p>
+                <M tex="I_2 = I_1 + e_1 \cdot \Delta t = 0{.}01 + 1 \cdot 0{.}01 = 0{.}02" />
+              </p>
+              <p>
+                <M tex="\dot e_2 = (0{.}9992 - 1) / 0{.}01 = -0{.}08" />
+              </p>
+              <p>
+                <M tex="u_2 = 8 \cdot 0{.}9992 + 4 \cdot 0{.}02 + 2 \cdot (-0{.}08) = 7{.}9936 + 0{.}08 - 0{.}16 = 7{.}9136" />
+              </p>
+              <p>
+                <M tex="\ddot x_2 = (7{.}9136 - 2 \cdot 0{.}1588 - 4 \cdot 0{.}0008)/1 = 7{.}5928" />
+              </p>
+            </div>
+          </details>
+        </NumericalExample>
 
         {/* §1 izolacja */}
         <section id="izolacja" className="space-y-5 scroll-mt-8">
